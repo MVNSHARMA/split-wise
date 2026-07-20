@@ -11,22 +11,24 @@ export default function InvitePage() {
   const router = useRouter();
   const inviteCode = (params.code as string)?.toUpperCase();
 
-  const { groups, currentUser, addMemberToGroup, isLoaded } = useTripStore();
+  const { groups, currentUser, addMemberToGroup, joinGroupByInviteCode, isLoaded } = useTripStore();
   const [joinedGroup, setJoinedGroup] = useState<any>(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
     if (!isLoaded || !inviteCode) return;
 
-    const matchedGroup = groups.find((g) => g.invite_code.toUpperCase() === inviteCode);
-
-    if (matchedGroup) {
-      addMemberToGroup(matchedGroup.id, currentUser);
-      setJoinedGroup(matchedGroup);
-    } else {
-      setError('Invalid or expired trip invite link.');
+    async function handleAutoJoin() {
+      try {
+        const group = await joinGroupByInviteCode(inviteCode);
+        setJoinedGroup(group);
+      } catch (err: any) {
+        setError(err?.message || 'Invalid or expired trip invite link.');
+      }
     }
-  }, [isLoaded, inviteCode, groups, currentUser, addMemberToGroup]);
+
+    handleAutoJoin();
+  }, [isLoaded, inviteCode]);
 
   if (!isLoaded) {
     return (

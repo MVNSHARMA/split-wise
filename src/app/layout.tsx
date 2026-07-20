@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
+import { TripStoreProvider } from '@/lib/store/useTripStore';
 
 export const metadata: Metadata = {
   title: 'TripSplit - Vacation & Trip Expense Splitter',
@@ -27,9 +28,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="min-h-screen pb-20 md:pb-8 bg-[#FDF6E3] text-[#1C2D37] antialiased selection:bg-[#4FB8A6] selection:text-white">
-        <div className="wave-divider"></div>
-        {children}
-        <MobileBottomNav />
+        <TripStoreProvider>
+          <div className="wave-divider"></div>
+          {children}
+          <MobileBottomNav />
+        </TripStoreProvider>
       </body>
     </html>
   );

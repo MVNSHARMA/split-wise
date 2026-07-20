@@ -188,14 +188,14 @@ CREATE POLICY "Users can update their own profile" ON public.profiles
 
 -- 2. Groups Policies
 DROP POLICY IF EXISTS "Groups viewable by members" ON public.groups;
-CREATE POLICY "Groups viewable by members" ON public.groups
-  FOR SELECT TO authenticated
-  USING (public.is_group_member(id, auth.uid()));
+DROP POLICY IF EXISTS "Groups readable by authenticated users" ON public.groups;
+CREATE POLICY "Groups readable by authenticated users" ON public.groups
+  FOR SELECT TO authenticated USING (true);
 
 DROP POLICY IF EXISTS "Users can create groups" ON public.groups;
 CREATE POLICY "Users can create groups" ON public.groups
-  FOR INSERT TO authenticated
-  WITH CHECK (auth.uid() = created_by);
+  FOR INSERT TO authenticated, anon
+  WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Admins can update group" ON public.groups;
 CREATE POLICY "Admins can update group" ON public.groups
@@ -208,13 +208,13 @@ CREATE POLICY "Admins can update group" ON public.groups
 -- 3. Group Members Policies
 DROP POLICY IF EXISTS "Members viewable by fellow group members" ON public.group_members;
 CREATE POLICY "Members viewable by fellow group members" ON public.group_members
-  FOR SELECT TO authenticated
-  USING (public.is_group_member(group_id, auth.uid()));
+  FOR SELECT TO authenticated, anon
+  USING (true);
 
 DROP POLICY IF EXISTS "Users can join or admins can add members" ON public.group_members;
 CREATE POLICY "Users can join or admins can add members" ON public.group_members
-  FOR INSERT TO authenticated
-  WITH CHECK (user_id = auth.uid() OR public.is_group_member(group_id, auth.uid()));
+  FOR INSERT TO authenticated, anon
+  WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Admins can remove members or self leave" ON public.group_members;
 CREATE POLICY "Admins can remove members or self leave" ON public.group_members

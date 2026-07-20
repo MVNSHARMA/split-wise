@@ -59,15 +59,47 @@ export default function GroupDetailPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string>('all');
 
-  if (!isLoaded) {
+  const [fetchedGroup, setFetchedGroup] = useState<any>(null);
+  const [isFetchingDb, setIsFetchingDb] = useState(false);
+
+  const group = groups.find((g) => g.id === groupId) || fetchedGroup;
+
+  React.useEffect(() => {
+    if (!isLoaded || group || isFetchingDb) return;
+
+    async function fetchMissingGroup() {
+      setIsFetchingDb(true);
+      try {
+        const { createClient, isSupabaseConfigured } = await import('@/lib/supabase/client');
+        if (isSupabaseConfigured()) {
+          const supabase = createClient();
+          const { data, error } = await supabase
+            .from('groups')
+            .select('*, members:group_members(*, profile:profiles(*))')
+            .eq('id', groupId)
+            .single();
+
+          if (data && !error) {
+            setFetchedGroup(data);
+          }
+        }
+      } catch (err) {
+        console.warn('Error fetching missing group:', err);
+      } finally {
+        setIsFetchingDb(false);
+      }
+    }
+
+    fetchMissingGroup();
+  }, [isLoaded, groupId, group, isFetchingDb]);
+
+  if (!isLoaded || (isFetchingDb && !group)) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#FDF6E3]">
         <div className="animate-spin rounded-full h-12 w-12 border-4 border-[#2EC4B6] border-t-transparent"></div>
       </div>
     );
   }
-
-  const group = groups.find((g) => g.id === groupId);
 
   if (!group) {
     return (
@@ -84,7 +116,48 @@ export default function GroupDetailPage() {
   const groupExpenses = expenses.filter((e) => e.group_id === group.id);
   const groupSettlements = settlements.filter((s) => s.group_id === group.id);
   const groupActivities = activityLogs.filter((a) => a.group_id === group.id);
-  const members = group.members || [];
+  const rawMembers = group.members || [];
+  const membersList = [...rawMembers];
+
+  // 1. Ensure current user is in members list
+  if (currentUser.id && !membersList.some((m) => m.user_id === currentUser.id)) {
+    membersList.push({
+      id: `m-current-${currentUser.id}`,
+      group_id: group.id,
+      user_id: currentUser.id,
+      role: 'member',
+      joined_at: new Date().toISOString(),
+      profile: currentUser,
+    });
+  }
+
+  // 2. Ensure group creator (group.created_by) is ALWAYS in members list
+  if (group.created_by && !membersList.some((m) => m.user_id === group.created_by)) {
+    membersList.unshift({
+      id: `m-creator-${group.created_by}`,
+      group_id: group.id,
+      user_id: group.created_by,
+      role: 'admin',
+      joined_at: group.created_at || new Date().toISOString(),
+      profile: {
+        id: group.created_by,
+        full_name: 'Trip Creator',
+        email: '',
+        avatar_url: `https://api.dicebear.com/7.x/avataaars/svg?seed=${group.created_by}`,
+      },
+    });
+  }
+
+  const members = membersList.map((m) => ({
+    ...m,
+    profile: {
+      id: m.user_id,
+      full_name: m.profile?.full_name || (m.user_id === currentUser.id ? currentUser.full_name : m.user_id === group.created_by ? 'Trip Creator' : 'Trip Member'),
+      email: m.profile?.email || (m.user_id === currentUser.id ? currentUser.email : ''),
+      avatar_url: m.profile?.avatar_url || (m.user_id === currentUser.id ? currentUser.avatar_url : `https://api.dicebear.com/7.x/bottts/svg?seed=${m.user_id}`),
+    },
+  }));
+
   const isAdmin = group.created_by === currentUser.id || members.find((m) => m.user_id === currentUser.id)?.role === 'admin';
 
   const groupNetMap = calculateMemberNetBalances(members, groupExpenses, groupSettlements);

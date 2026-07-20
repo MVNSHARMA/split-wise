@@ -300,7 +300,7 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
               >
                 {members.map((m) => (
                   <option key={m.user_id} value={m.user_id}>
-                    {m.profile?.full_name || 'Member'}{' '}
+                    {m.profile?.full_name || (m.user_id === currentUserId ? 'You (Creator)' : 'Member')}{' '}
                     {m.user_id === currentUserId ? '(You)' : ''}
                   </option>
                 ))}
@@ -310,7 +310,7 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
                 <p className="text-[11px] text-slate-500 mb-2">Enter amount paid by each person:</p>
                 {members.map((m) => (
                   <div key={m.user_id} className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-medium text-slate-700">{m.profile?.full_name}:</span>
+                    <span className="font-medium text-slate-700">{m.profile?.full_name || (m.user_id === currentUserId ? 'You (Creator)' : 'Member')}:</span>
                     <input
                       type="number"
                       step="0.01"
@@ -331,7 +331,7 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
             <div className="flex items-center justify-between mb-2">
               <label className="text-xs font-bold uppercase tracking-wider text-[#1B4965] flex items-center gap-1">
                 <Users className="w-3.5 h-3.5 text-[#4FB8A6]" />
-                7. Split Expense Among *
+                Split Expense Among *
               </label>
               <button
                 type="button"
@@ -367,7 +367,7 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
                     >
                       {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
                     </div>
-                    <span className="truncate">{m.profile?.full_name}</span>
+                    <span className="truncate">{m.profile?.full_name || (m.user_id === currentUserId ? 'You (Creator)' : 'Member')}</span>
                   </button>
                 );
               })}
@@ -407,7 +407,7 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
                   const member = members.find((m) => m.user_id === mId);
                   return (
                     <div key={mId} className="flex items-center justify-between text-xs">
-                      <span className="text-slate-700 font-medium">{member?.profile?.full_name}:</span>
+                      <span className="text-slate-700 font-medium">{member?.profile?.full_name || (mId === currentUserId ? 'You (Creator)' : 'Member')}:</span>
                       <div className="flex items-center gap-1">
                         <input
                           type="number"

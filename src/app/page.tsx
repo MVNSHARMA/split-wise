@@ -18,6 +18,7 @@ export default function HomePage() {
     settlements,
     createGroup,
     addMemberToGroup,
+    joinGroupByInviteCode,
     calculateOverallUserBalance,
     isLoaded,
     isLoadingAsync,
@@ -42,15 +43,11 @@ export default function HomePage() {
     setJoinError('');
     if (!joinCodeInput.trim()) return;
 
-    const matchedGroup = groups.find(
-      (g) => g.invite_code.toUpperCase() === joinCodeInput.trim().toUpperCase()
-    );
-
-    if (matchedGroup) {
-      await addMemberToGroup(matchedGroup.id, currentUser);
+    try {
+      await joinGroupByInviteCode(joinCodeInput);
       setJoinCodeInput('');
-    } else {
-      setJoinError('Invalid trip invite code. Please check and try again.');
+    } catch (err: any) {
+      setJoinError(err?.message || 'Invalid trip invite code. Please check and try again.');
     }
   };
 
