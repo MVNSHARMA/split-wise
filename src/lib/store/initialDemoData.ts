@@ -1,0 +1,256 @@
+import { UserProfile, TripGroup, Expense, Settlement, ActivityLog, PersonalWallet, PersonalExpense } from '@/types';
+
+export const CURRENT_DEMO_USER: UserProfile = {
+  id: 'user-001',
+  full_name: 'Alex Rivera',
+  email: 'alex@tripsplit.app',
+  avatar_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+  phone: '+91 98765 43210',
+};
+
+export const DEMO_PROFILES: Record<string, UserProfile> = {
+  'user-001': CURRENT_DEMO_USER,
+  'user-002': {
+    id: 'user-002',
+    full_name: 'Raj Sharma',
+    email: 'raj.sharma@example.com',
+    avatar_url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
+  },
+  'user-003': {
+    id: 'user-003',
+    full_name: 'Priya Patel',
+    email: 'priya.p@example.com',
+    avatar_url: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80',
+  },
+  'user-004': {
+    id: 'user-004',
+    full_name: 'Aarav Mehta',
+    email: 'aarav.m@example.com',
+    avatar_url: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
+  },
+};
+
+export const DEMO_GROUPS: TripGroup[] = [
+  {
+    id: 'group-goa',
+    name: 'Goa Beach Sunset Trip',
+    cover_emoji: '🏖️',
+    base_currency: 'INR',
+    invite_code: 'GOABACH',
+    created_by: 'user-001',
+    start_date: '2026-10-15',
+    end_date: '2026-10-20',
+    created_at: new Date(Date.now() - 5 * 86400000).toISOString(),
+    members: [
+      { id: 'm-1', group_id: 'group-goa', user_id: 'user-001', role: 'admin', joined_at: new Date().toISOString(), profile: DEMO_PROFILES['user-001'] },
+      { id: 'm-2', group_id: 'group-goa', user_id: 'user-002', role: 'member', joined_at: new Date().toISOString(), profile: DEMO_PROFILES['user-002'] },
+      { id: 'm-3', group_id: 'group-goa', user_id: 'user-003', role: 'member', joined_at: new Date().toISOString(), profile: DEMO_PROFILES['user-003'] },
+      { id: 'm-4', group_id: 'group-goa', user_id: 'user-004', role: 'member', joined_at: new Date().toISOString(), profile: DEMO_PROFILES['user-004'] },
+    ],
+  },
+  {
+    id: 'group-manali',
+    name: 'Manali Mountain Trek',
+    cover_emoji: '⛰️',
+    base_currency: 'INR',
+    invite_code: 'TREK2026',
+    created_by: 'user-002',
+    start_date: '2026-12-01',
+    end_date: '2026-12-07',
+    created_at: new Date(Date.now() - 12 * 86400000).toISOString(),
+    members: [
+      { id: 'm-5', group_id: 'group-manali', user_id: 'user-001', role: 'member', joined_at: new Date().toISOString(), profile: DEMO_PROFILES['user-001'] },
+      { id: 'm-6', group_id: 'group-manali', user_id: 'user-002', role: 'admin', joined_at: new Date().toISOString(), profile: DEMO_PROFILES['user-002'] },
+      { id: 'm-7', group_id: 'group-manali', user_id: 'user-003', role: 'member', joined_at: new Date().toISOString(), profile: DEMO_PROFILES['user-003'] },
+    ],
+  },
+];
+
+export const DEMO_EXPENSES: Expense[] = [
+  {
+    id: 'exp-1',
+    group_id: 'group-goa',
+    description: 'Baga Beach Shack Dinner & Drinks',
+    category: 'food',
+    place: 'Britto Beach Shack',
+    amount: 3600,
+    currency: 'INR',
+    created_by: 'user-002',
+    paid_by: [{ user_id: 'user-002', amount: 3600 }],
+    split_type: 'equal',
+    note: 'Great seafood sunset night!',
+    created_at: new Date(Date.now() - 4 * 86400000).toISOString(),
+    splits: [
+      { user_id: 'user-001', amount_owed: 900 },
+      { user_id: 'user-002', amount_owed: 900 },
+      { user_id: 'user-003', amount_owed: 900 },
+      { user_id: 'user-004', amount_owed: 900 },
+    ],
+  },
+  {
+    id: 'exp-2',
+    group_id: 'group-goa',
+    description: 'Private Speedboat & Jet Ski Ride',
+    category: 'activities',
+    place: 'Calangute Water Sports',
+    amount: 8000,
+    currency: 'INR',
+    created_by: 'user-001',
+    paid_by: [{ user_id: 'user-001', amount: 8000 }],
+    split_type: 'equal',
+    note: 'Parasailing included',
+    created_at: new Date(Date.now() - 3 * 86400000).toISOString(),
+    splits: [
+      { user_id: 'user-001', amount_owed: 2000 },
+      { user_id: 'user-002', amount_owed: 2000 },
+      { user_id: 'user-003', amount_owed: 2000 },
+      { user_id: 'user-004', amount_owed: 2000 },
+    ],
+  },
+  {
+    id: 'exp-3',
+    group_id: 'group-goa',
+    description: 'Sea View Luxury Villa Stay (3 Nights)',
+    category: 'stay',
+    place: 'Candolim Bay Villa',
+    amount: 16000,
+    currency: 'INR',
+    created_by: 'user-003',
+    paid_by: [{ user_id: 'user-003', amount: 16000 }],
+    split_type: 'equal',
+    note: 'Includes complimentary breakfast',
+    created_at: new Date(Date.now() - 2 * 86400000).toISOString(),
+    splits: [
+      { user_id: 'user-001', amount_owed: 4000 },
+      { user_id: 'user-002', amount_owed: 4000 },
+      { user_id: 'user-003', amount_owed: 4000 },
+      { user_id: 'user-004', amount_owed: 4000 },
+    ],
+  },
+  {
+    id: 'exp-4',
+    group_id: 'group-goa',
+    description: 'Scooter Rentals & Petrol',
+    category: 'transport',
+    place: 'Panjim Rental Hub',
+    amount: 2400,
+    currency: 'INR',
+    created_by: 'user-004',
+    paid_by: [{ user_id: 'user-004', amount: 2400 }],
+    split_type: 'equal',
+    created_at: new Date(Date.now() - 1 * 86400000).toISOString(),
+    splits: [
+      { user_id: 'user-001', amount_owed: 600 },
+      { user_id: 'user-002', amount_owed: 600 },
+      { user_id: 'user-003', amount_owed: 600 },
+      { user_id: 'user-004', amount_owed: 600 },
+    ],
+  },
+];
+
+export const DEMO_SETTLEMENTS: Settlement[] = [
+  {
+    id: 'set-1',
+    group_id: 'group-goa',
+    from_user: 'user-002',
+    to_user: 'user-001',
+    amount: 1000,
+    payment_method: 'UPI / GPay',
+    note: 'Partial payment for speedboat ride',
+    created_at: new Date(Date.now() - 2 * 86400000).toISOString(),
+  },
+];
+
+export const DEMO_ACTIVITY_LOGS: ActivityLog[] = [
+  {
+    id: 'act-1',
+    group_id: 'group-goa',
+    type: 'member_joined',
+    actor_id: 'user-001',
+    actor_name: 'Alex Rivera',
+    details: { title: 'created the group Goa Beach Sunset Trip 🏖️' },
+    created_at: new Date(Date.now() - 5 * 86400000).toISOString(),
+  },
+  {
+    id: 'act-2',
+    group_id: 'group-goa',
+    type: 'expense_created',
+    actor_id: 'user-002',
+    actor_name: 'Raj Sharma',
+    details: { title: 'Baga Beach Shack Dinner & Drinks', amount: 3600, currency: 'INR' },
+    created_at: new Date(Date.now() - 4 * 86400000).toISOString(),
+  },
+  {
+    id: 'act-3',
+    group_id: 'group-goa',
+    type: 'expense_created',
+    actor_id: 'user-001',
+    actor_name: 'Alex Rivera',
+    details: { title: 'Private Speedboat & Jet Ski Ride', amount: 8000, currency: 'INR' },
+    created_at: new Date(Date.now() - 3 * 86400000).toISOString(),
+  },
+  {
+    id: 'act-4',
+    group_id: 'group-goa',
+    type: 'settlement_created',
+    actor_id: 'user-002',
+    actor_name: 'Raj Sharma',
+    details: { from_name: 'Raj Sharma', to_name: 'Alex Rivera', amount: 1000, currency: 'INR' },
+    created_at: new Date(Date.now() - 2 * 86400000).toISOString(),
+  },
+  {
+    id: 'act-5',
+    group_id: 'group-goa',
+    type: 'expense_created',
+    actor_id: 'user-003',
+    actor_name: 'Priya Patel',
+    details: { title: 'Sea View Luxury Villa Stay', amount: 16000, currency: 'INR' },
+    created_at: new Date(Date.now() - 2 * 86400000).toISOString(),
+  },
+  {
+    id: 'act-6',
+    group_id: 'group-goa',
+    type: 'expense_created',
+    actor_id: 'user-004',
+    actor_name: 'Aarav Mehta',
+    details: { title: 'Scooter Rentals & Petrol', amount: 2400, currency: 'INR' },
+    created_at: new Date(Date.now() - 1 * 86400000).toISOString(),
+  },
+];
+
+export const DEMO_PERSONAL_WALLET: PersonalWallet = {
+  user_id: 'user-001',
+  starting_amount: 25000,
+  currency: 'INR',
+  updated_at: new Date().toISOString(),
+};
+
+export const DEMO_PERSONAL_EXPENSES: PersonalExpense[] = [
+  {
+    id: 'pexp-1',
+    user_id: 'user-001',
+    description: 'Beach Hat & Polarized Sunglasses',
+    category: 'shopping',
+    amount: 1490,
+    expense_date: new Date(Date.now() - 3 * 86400000).toISOString().split('T')[0],
+    created_at: new Date(Date.now() - 3 * 86400000).toISOString(),
+  },
+  {
+    id: 'pexp-2',
+    user_id: 'user-001',
+    description: 'Airport Espresso & Croissant',
+    category: 'food',
+    amount: 650,
+    expense_date: new Date(Date.now() - 4 * 86400000).toISOString().split('T')[0],
+    created_at: new Date(Date.now() - 4 * 86400000).toISOString(),
+  },
+  {
+    id: 'pexp-3',
+    user_id: 'user-001',
+    description: 'Handicraft Souvenirs for Family',
+    category: 'shopping',
+    amount: 2200,
+    expense_date: new Date(Date.now() - 1 * 86400000).toISOString().split('T')[0],
+    created_at: new Date(Date.now() - 1 * 86400000).toISOString(),
+  },
+];
